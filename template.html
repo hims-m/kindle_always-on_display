@@ -1,0 +1,94 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+{{FONTS}}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 618px; height: 824px; background: #fff; color: #000; overflow: hidden; }
+  body { font-family: Inter, "DejaVu Sans", sans-serif; padding: 22px 26px 16px; display: flex; flex-direction: column; }
+  .serif { font-family: Lora, "Crimson Text", "DejaVu Serif", serif; }
+  .label { font-size: 9.5px; font-weight: 600; letter-spacing: .09em; }
+  .rowsb { display: flex; justify-content: space-between; align-items: baseline; }
+
+  header { border-top: 3px solid #000; padding-top: 8px; }
+  h1 { font-family: Lora, "Crimson Text", serif; font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: -.01em; margin: 8px 0 12px; }
+  .rule { border-top: 1px solid #000; }
+
+  .top { display: flex; gap: 16px; margin-top: 12px; }
+  .wx { width: 150px; background: #e6e6e6; padding: 10px 12px 12px; }
+  .wx .temp { font-family: Lora, "Crimson Text", serif; font-size: 46px; font-weight: 500; line-height: 1.05; margin-top: 6px; }
+  .wx .cond { font-size: 14px; font-weight: 500; margin: 4px 0 7px; }
+  .wx .rule { border-color: #777; margin-bottom: 6px; }
+  .wx .hilo { font-size: 11.5px; color: #333; }
+  .small { font-size: 10px; color: #444; margin-top: 3px; }
+  .muted { color: #555; font-size: 12px; margin-top: 8px; }
+
+  .classes { flex: 1; }
+  .classes .head { padding-bottom: 6px; border-bottom: 1px solid #000; }
+  .cls { display: flex; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #aaa; }
+  .cls .t { width: 52px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .cls .s { flex: 1; font-size: 14.5px; font-weight: 600; }
+  .cls .r { font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: #222; }
+  .empty { font-size: 13px; padding: 12px 0; color: #333; }
+  .more { margin-top: 4px; }
+
+  .read { margin-top: 14px; border-top: 2px solid #000; padding-top: 7px; flex: 1; display: flex; flex-direction: column; }
+  .story { display: flex; gap: 16px; margin-top: 12px; }
+  .storytext { flex: 1; }
+  .story h2 { font-family: Lora, "Crimson Text", serif; font-weight: 700; font-size: 27px; line-height: 1.16; margin-bottom: 10px; }
+  .story p { font-family: Lora, "Crimson Text", serif; font-size: 16.5px; line-height: 1.5; }
+  .story .when { font-size: 10px; color: #444; margin-top: 8px; letter-spacing: .06em; }
+  .qr { width: 78px; text-align: center; font-size: 8.5px; color: #333; line-height: 1.3; padding-top: 4px; }
+  .qr svg { width: 72px; height: 72px; display: block; margin: 0 auto 4px; }
+
+  .game { border: 1px solid #000; background: #f0f0f0; padding: 12px 14px; display: flex; gap: 14px; margin-top: 12px; }
+  .game .left { flex: 1; }
+  .game h3 { font-family: Lora, "Crimson Text", serif; font-weight: 700; font-size: 26px; margin: 4px 0 4px; }
+  .game .ask { font-size: 11.5px; padding-bottom: 7px; border-bottom: 1px solid #aaa; margin-bottom: 7px; }
+  .key { display: flex; align-items: center; gap: 7px; font-size: 10.5px; margin: 4px 0; }
+  .key .cell { width: 14px; height: 14px; font-size: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 28px); gap: 4px; }
+  .cell { width: 28px; height: 28px; border: 1px solid #555; background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; }
+  .cell.hit { background: #000; color: #fff; border-color: #000; }
+  .cell.near { border: 2px dashed #000; }
+  .cell.miss { background: #bbb; border-color: #bbb; }
+
+  footer { margin-top: 10px; font-size: 8.5px; letter-spacing: .08em; color: #333; }
+</style></head>
+<body>
+  <header>
+    <div class="rowsb label"><span>THE KINDLE DAILY</span><span>{{DATE}}</span></div>
+    <h1>Margin notes</h1>
+    <div class="rule"></div>
+  </header>
+
+  <section class="top">
+    <div class="wx">
+      <div class="rowsb label"><span>01 / WEATHER</span><span>°C</span></div>
+      {{WX}}
+    </div>
+    <div class="classes">
+      <div class="rowsb label head"><span>02 / CLASSES</span><span>{{CLSNOTE}}</span></div>
+      {{CLASSES}}
+    </div>
+  </section>
+
+  <section class="read">
+    <div class="rowsb label"><span>03 / SHORT READ</span><span>{{NEWSHEAD}}</span></div>
+    {{NEWS}}
+  </section>
+
+  <section class="game">
+    <div class="left">
+      <div class="label">04 / WORD GAME</div>
+      <h3>Five letters</h3>
+      <div class="ask">Two guesses are in. What's the word?</div>
+      <div class="key"><div class="cell hit">A</div>Right letter, right spot</div>
+      <div class="key"><div class="cell near">T</div>Right letter, wrong spot</div>
+      <div class="key"><div class="cell miss">M</div>Not in the word</div>
+      <div class="small" style="margin-top:6px">Yesterday's word: <b>{{YESTERDAY}}</b></div>
+    </div>
+    <div class="grid">{{CELLS}}</div>
+  </section>
+
+  <footer class="rowsb"><span>{{WXPLACE}} &nbsp;·&nbsp; UPDATED {{UPDATED}} IST</span><span>MARGIN NOTES / {{EDITION}}</span></footer>
+</body></html>

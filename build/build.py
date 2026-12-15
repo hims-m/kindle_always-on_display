@@ -246,7 +246,7 @@ def render_html(day: dt.date, wx, classes, story, game) -> str:
         news_head = f'{esc(story["source"]).upper()} &nbsp;/&nbsp; {esc(story["section"]).upper()}'
         news_html = (f'<div class="story"><div class="storytext"><h2>{esc(story["title"])}</h2>'
                      f'<p>{esc(story["summary"])}</p>'
-                     f'<div class="when">PUBLISHED {esc(story["when"])} · SUMMARY FROM {esc(story["source"]).upper()}'S RSS FEED</div></div>'
+                     f'<div class="when">PUBLISHED {esc(story["when"])} · SUMMARY FROM {esc(story["source"]).upper()} RSS FEED</div></div>'
                      f'<div class="qr">{qr_svg(story["link"])}<div>Scan for the<br>full story</div></div></div>')
 
     cells = ""

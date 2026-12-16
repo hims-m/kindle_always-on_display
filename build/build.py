@@ -171,15 +171,6 @@ def news(now: dt.datetime) -> dict:
     raise RuntimeError("; ".join(errors) or "no fresh story with a summary")
 
 
-def qr_svg(link: str) -> str:
-    import segno
-    import io
-    buf = io.BytesIO()
-    segno.make(link, error="m").save(buf, kind="svg", scale=3, border=0, dark="#000", xmldecl=False,
-                                     svgns=True, nl=False)
-    return buf.getvalue().decode()
-
-
 # ================= word game =================
 def words() -> list[str]:
     return [w for w in (ROOT / "words.txt").read_text().split() if len(w) == 5 and w.isalpha()]
@@ -199,19 +190,10 @@ def score(guess: str, answer: str) -> list[str]:
 
 def puzzle(day: dt.date) -> dict:
     ws = sorted(set(words()))
-    seed = int(hashlib.sha256(day.isoformat().encode()).hexdigest(), 16)
-    answer = ws[seed % len(ws)]
-    # two opening guesses that each give at least two clues, but don't solve it
-    picks, k = [], seed // 7
-    while len(picks) < 2:
-        g = ws[k % len(ws)]
-        k = k * 31 + 17
-        sc = score(g, answer)
-        if g != answer and g not in picks and sum(x != "miss" for x in sc) >= 2 and sc.count("hit") <= 2:
-            picks.append(g)
-    y = day - dt.timedelta(days=1)
-    yseed = int(hashlib.sha256(y.isoformat().encode()).hexdigest(), 16)
-    return {"rows": [list(zip(g.upper(), score(g, answer))) for g in picks], "yesterday": ws[yseed % len(ws)].upper()}
+
+    def pick(d):
+        return ws[int(hashlib.sha256(d.isoformat().encode()).hexdigest(), 16) % len(ws)].upper()
+    return {"answer": pick(day), "yesterday": pick(day - dt.timedelta(days=1))}
 
 
 # ================= page =================
@@ -246,13 +228,10 @@ def render_html(day: dt.date, wx, classes, story, game) -> str:
         news_head = f'{esc(story["source"]).upper()} &nbsp;/&nbsp; {esc(story["section"]).upper()}'
         news_html = (f'<div class="story"><div class="storytext"><h2>{esc(story["title"])}</h2>'
                      f'<p>{esc(story["summary"])}</p>'
-                     f'<div class="when">PUBLISHED {esc(story["when"])} · SUMMARY FROM {esc(story["source"]).upper()} RSS FEED</div></div>'
-                     f'<div class="qr">{qr_svg(story["link"])}<div>Scan for the<br>full story</div></div></div>')
+                     f'<div class="when">PUBLISHED {esc(story["when"])} &nbsp;·&nbsp; <b>TAP TO READ THE FULL STORY &rarr;</b></div></div>'
+                     '</div>')
 
-    cells = ""
-    for row in game["rows"]:
-        cells += "".join(f'<div class="cell {kind}">{ch}</div>' for ch, kind in row)
-    cells += '<div class="cell"></div>' * (5 * (6 - len(game["rows"])))
+    cells = '<div class="cell"></div>' * 30
 
     fonts = ""
     for f in sorted((ROOT / "fonts").glob("*.woff2")):
@@ -270,7 +249,7 @@ def render_html(day: dt.date, wx, classes, story, game) -> str:
             .replace("{{UPDATED}}", dt.datetime.now(IST).strftime("%-I:%M %p")))
 
 
-def screenshot(page_html: str, png: Path) -> None:
+def screenshot(page_html: str, png: Path) -> dict:
     from playwright.sync_api import sync_playwright
     from PIL import Image
     tmp = png.with_suffix(".rgb.png")
@@ -279,6 +258,10 @@ def screenshot(page_html: str, png: Path) -> None:
         pg = b.new_page(viewport={"width": SIZE[0] // 2, "height": SIZE[1] // 2}, device_scale_factor=2)
         pg.set_content(page_html, wait_until="networkidle")
         pg.evaluate("document.fonts.ready")
+        zones = pg.evaluate("""() => Object.fromEntries(['header', 'read', 'game'].map(id => {
+            const r = document.getElementById(id).getBoundingClientRect();
+            return [id, [r.x, r.y, r.width, r.height].map(v => Math.round(v * 2))];
+        }))""")
         pg.screenshot(path=str(tmp))
         b.close()
     # Kindle wants 8-bit grayscale without alpha; snap to its 16 gray levels for clean e-ink output.
@@ -286,6 +269,7 @@ def screenshot(page_html: str, png: Path) -> None:
     im = im.point(lambda v: round(v / 17) * 17)
     im.save(png, optimize=False)
     tmp.unlink()
+    return zones
 
 
 def sample_data(day):
@@ -319,9 +303,19 @@ def main():
         wx, classes, story = safe(weather), safe(camu_classes, day), safe(news, now)
 
     OUT.mkdir(exist_ok=True)
-    page = render_html(day, wx, classes, story, puzzle(day))
+    game = puzzle(day)
+    page = render_html(day, wx, classes, story, game)
     (OUT / "page.html").write_text(page, "utf-8")
-    screenshot(page, OUT / "kindle.png")
+    zones = screenshot(page, OUT / "kindle.png")
+    # Data for the KOReader plugin: today's word, the story link (the Kindle downloads the article itself),
+    # and where the tappable boxes sit on the 1236x1648 page.
+    (OUT / "today.json").write_text(json.dumps({
+        "date": day.isoformat(), "built": now.isoformat(timespec="seconds"),
+        "answer": game["answer"], "yesterday": game["yesterday"],
+        "story": None if isinstance(story, Exception) else
+                 {k: story[k] for k in ("source", "section", "title", "summary", "link")},
+        "zones": zones, "size": list(SIZE),
+    }, ensure_ascii=False, indent=1), "utf-8")
     (OUT / "index.html").write_text(
         '<!doctype html><meta name="viewport" content="width=device-width"><title>Margin notes</title>'
         '<body style="margin:0;background:#ddd;text-align:center"><img src="kindle.png" style="max-width:100%;max-height:100vh">',

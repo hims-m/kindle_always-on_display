@@ -55,7 +55,7 @@
   footer { margin-top: 10px; font-size: 8.5px; letter-spacing: .08em; color: #333; }
 </style></head>
 <body>
-  <header>
+  <header id="header">
     <div class="rowsb label"><span>THE KINDLE DAILY</span><span>{{DATE}}</span></div>
     <h1>Margin notes</h1>
     <div class="rule"></div>
@@ -72,16 +72,16 @@
     </div>
   </section>
 
-  <section class="read">
+  <section class="read" id="read">
     <div class="rowsb label"><span>03 / SHORT READ</span><span>{{NEWSHEAD}}</span></div>
     {{NEWS}}
   </section>
 
-  <section class="game">
+  <section class="game" id="game">
     <div class="left">
       <div class="label">04 / WORD GAME</div>
       <h3>Five letters</h3>
-      <div class="ask">Two guesses are in. What's the word?</div>
+      <div class="ask"><b>Tap here to play.</b> Six tries to find today's word.</div>
       <div class="key"><div class="cell hit">A</div>Right letter, right spot</div>
       <div class="key"><div class="cell near">T</div>Right letter, wrong spot</div>
       <div class="key"><div class="cell miss">M</div>Not in the word</div>

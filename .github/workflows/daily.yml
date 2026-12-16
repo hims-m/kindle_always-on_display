@@ -2,8 +2,9 @@ name: Daily Kindle page
 
 on:
   schedule:
-    - cron: "17 23 * * *"
-    - cron: "17 6 * * *"
+        - cron: "41 21 * * *"   # 03:11 IST
+        - cron: "53 0 * * *"    # 06:23 IST (backup, in case the first is skipped)
+        - cron: "41 6 * * *"    # 12:11 IST
   workflow_dispatch: {}
 
 permissions:
